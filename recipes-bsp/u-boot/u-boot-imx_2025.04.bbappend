@@ -52,5 +52,9 @@ SRC_URI:append:mx943-generic-bsp = " \
 	file://0001-imx9-scmi-soc-remove-the-ft_add_optee_node-call-from.patch \
 "
 
+SRC_URI:append:imx943-orangebox = " \
+	file://0001-imx943obx-add-falcon-mode-support.patch \
+"
+
 SRC_URI:append:mx8m-generic-bsp:hab4 = " file://imx8m-falcon-secure.cfg "
 SRC_URI:append:mx9-generic-bsp:ahab = " file://imx9-falcon-secure.cfg "

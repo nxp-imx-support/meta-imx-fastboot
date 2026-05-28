@@ -1,0 +1,48 @@
+From 7f3bc530d04f945e55cf209b1c29b0469b4f1e30 Mon Sep 17 00:00:00 2001
+From: Ziheng Xu <ziheng.xu@nxp.com>
+Date: Thu, 4 Jun 2026 12:12:11 +0900
+Subject: [PATCH] imx943obx add falcon mode support
+
+Upstream-Status: Inappropriate [board-specific Falcon Mode support]
+
+Signed-off-by: Ziheng Xu <ziheng.xu@nxp.com>
+---
+ board/freescale/imx94_orangebox/spl.c | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+
+diff --git a/board/freescale/imx94_orangebox/spl.c b/board/freescale/imx94_orangebox/spl.c
+index 0b07a04bd6d..8e5046fb13b 100644
+--- a/board/freescale/imx94_orangebox/spl.c
++++ b/board/freescale/imx94_orangebox/spl.c
+@@ -15,9 +15,28 @@
+ #include <asm/gpio.h>
+ #include <linux/delay.h>
+ #include <../dts/imx94-clock.h>
++#include <serial.h>
+ 
+ DECLARE_GLOBAL_DATA_PTR;
+ 
++#ifdef CONFIG_SPL_OS_BOOT
++int spl_start_uboot(void) {
++	static int last_call = -1;
++	if (last_call >= 0)
++		return last_call;
++
++	if (IS_ENABLED(CONFIG_SPL_SERIAL) && serial_tstc() && serial_getc()) {
++	/* break into full u boot if any key is pressed */
++		while(serial_tstc()) { /* eat up all the remaining characters */
++			serial_getc();
++		}
++		return last_call = 1;
++	}
++	return last_call = 0; // start the Kernel
++}
++#endif
++
++
+ int spl_board_boot_device(enum boot_device boot_dev_spl)
+ {
+ 	switch (boot_dev_spl) {
+-- 
+2.43.0
+

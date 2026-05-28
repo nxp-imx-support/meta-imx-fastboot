@@ -1,6 +1,6 @@
-From 5274fa290698ab767864d2017e2f0bfd98db5d54 Mon Sep 17 00:00:00 2001
+From 64631354a1c843ff4d5667fd4a415c04c07d670d Mon Sep 17 00:00:00 2001
 From: Elena Popa <elena.popa@nxp.com>
-Date: Mon, 4 Aug 2025 17:16:20 +0300
+Date: Wed, 27 May 2026 16:47:04 +0300
 Subject: [PATCH] imx943: add falcon mode support
 
 Upstream-Status: Inappropriate [board-specific Falcon Mode support]
@@ -11,13 +11,13 @@ Signed-off-by: Elena Popa <elena.popa@nxp.com>
  1 file changed, 18 insertions(+)
 
 diff --git a/board/freescale/imx94_evk/spl.c b/board/freescale/imx94_evk/spl.c
-index 7409be6bcd6..f6862bb9f17 100644
+index 9c088507345..cec1bf06a25 100644
 --- a/board/freescale/imx94_evk/spl.c
 +++ b/board/freescale/imx94_evk/spl.c
-@@ -14,9 +14,27 @@
- #include <asm/mach-imx/ele_api.h>
- #include <asm/gpio.h>
+@@ -16,9 +16,27 @@
  #include <linux/delay.h>
+ #include <../dts/imx94-clock.h>
+ #include "crrm.h"
 +#include <serial.h>
  
  DECLARE_GLOBAL_DATA_PTR;

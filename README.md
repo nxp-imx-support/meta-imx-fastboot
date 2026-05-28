@@ -3,12 +3,11 @@ i.MX Fast Boot Meta-Layer
 
 ❗**Note:** Before starting, make sure that the correct branch is selected, according to the intended BSP release.
 
-This layer creates custom images with Falcon Mode enabled in U-Boot, and allows for secure boot, if needed. Full description of this method can be found in [AN14641](https://www.nxp.com/docs/en/application-note/AN14641.pdf).
+This layer creates custom images with Falcon Mode enabled in U-Boot. Full description of this method can be found in [AN14641](https://www.nxp.com/docs/en/application-note/AN14641.pdf).
+
+⚠️ **Warning:** Secure Boot support through the [meta-secure-boot](https://github.com/nxp-imx-support/meta-nxp-security-reference-design/tree/walnascar-6.12.49-2.2.0/meta-secure-boot) layer is currently **not available** for this BSP version.
 
 It supports the **i.MX 8M Family** (i.MX 8M Nano, i.MX 8M Mini, i.MX 8M Plus, i.MX 8M Quad), **i.MX 8ULP**, and the **i.MX 9 Family** (i.MX 93, i.MX 95, i.MX 943).
-
-⚠️ **Warning:** Secure Boot support is currently **not available** for this BSP version. Falcon Mode is fully supported, but Secure Boot integration will be added once the [`meta-secure-boot`](https://github.com/nxp-imx-support/meta-nxp-security-reference-design/tree/styhead-6.12.3-1.0.0/meta-secure-boot) layer is updated for the Yocto Walnascar release.
-
 
 | Branch                    | Falcon Mode | Secure Boot |
 |---------------------------|-------------|-------------|
@@ -16,7 +15,8 @@ It supports the **i.MX 8M Family** (i.MX 8M Nano, i.MX 8M Mini, i.MX 8M Plus, i.
 | `lf-6.6.36-2.1.0`         | ✅ v1      | ❌          |
 | `lf-6.6.52-2.2.0`         | ✅ v1      | ❌          |
 | `lf-6.6.36-2.1.0-secure`  | ✅ v2      | ✅          |
-| `lf-6.12.20-2.0.0-secure` | ✅ v2      | ❌ *(Not yet supported)* |
+| `lf-6.12.20-2.0.0`        | ✅ v2      | ❌          |
+| `lf-6.18.2-1.0.0`         | ✅ v2      | ❌          |
 
 
 >💡**Note:** Falcon Mode v1 refers to [AN14093](https://www.nxp.com/docs/en/application-note/AN14093.pdf). Falcon Mode v2 refers to [AN14641](https://www.nxp.com/docs/en/application-note/AN14641.pdf).
@@ -34,13 +34,15 @@ Download the [i.MX CST tool](https://www.nxp.com/webapp/sps/download/license.jsp
 
 Follow the steps described in the Section 3-4 from the [i.MX Yocto Project User's Guide](https://www.nxp.com/docs/en/user-guide/IMX_YOCTO_PROJECT_USERS_GUIDE.pdf) to prepare your Yocto environment. We will further assume that the BSP directory is `~/imx-yocto-bsp`.
 
+**Note:** If you build for i.MX 943 OrangeBox, please refer to the meta-imx-orangebox [README](https://github.com/nxp-imx/meta-imx-orangebox/blob/whinlatter-6.18.2-1.0.0/README.md) for instructions on setting up the Yocto repository.
+
 ### Get the necessary layers
 
 Clone the `meta-imx-fastboot` layer into your `sources` directory. <!--If you want secure boot, clone also the `meta-nxp-security-reference-design` layer.-->
 
 ```sh
 cd ~/imx-yocto-bsp/sources
-git clone -b lf-6.12.20-2.0.0-secure https://github.com/nxp-imx-support/meta-imx-fastboot
+git clone -b lf-6.18.2-1.0.0 https://github.com/nxp-imx-support/meta-imx-fastboot
 ```
 <!--git clone -b scarthgap-6.6.23-2.0.0 https://github.com/nxp-imx-support/meta-nxp-security-reference-design-->
 
@@ -59,7 +61,7 @@ Where `<machine_name>` can be:
 | imx8mm-ddr4-evk    | imx95-19x19-lpddr5-evk  |
 | imx8mn-lpddr4-evk  | imx943-19x19-lpddr5-evk |
 | imx8mn-ddr4-evk    | imx943-19x19-lpddr4-evk |
-| imx8mp-lpddr4-evk  |                         |
+| imx8mp-lpddr4-evk  | imx943-orangebox        |
 | imx8mp-ddr4-evk    |                         |
 | imx8mq-evk         |                         |
 | imx8ulp-lpddr4-evk |                         |
@@ -133,11 +135,7 @@ If you want to write the image on the SD card from the host machine, use `dd`, a
 
 ### Enable DDR Quickboot for i.MX 95
 
-DDR Quickboot reduces the boot time by saving the DDR training parameters on the boot device. Enter in U-Boot by keeping any key pressed during power on, and run the command below:
-
-```sh
-u-boot => qb save
-```
+DDR Quickboot reduces the boot time by saving the DDR training parameters on the boot device. In the Linux BSP 6.18.2, U-Boot automatically saves the DDR training data during the first boot after the image was written to the boot device. If you enabled fast boot, you must boot once through the normal boot flow (including U-Boot) to save the DDR training data. The SPL will start U-Boot by keeping pressed any key during power on. Allow the board to proceed with the default boot flow. At subsequent boots, the training will be skipped.
 
 ### Configure the boot device to the highest performance
 

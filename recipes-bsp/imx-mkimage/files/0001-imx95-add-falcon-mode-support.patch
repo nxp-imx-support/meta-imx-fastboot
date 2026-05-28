@@ -1,6 +1,6 @@
-From 771fa2cd1e14c92599addcd59d7bf252466391a9 Mon Sep 17 00:00:00 2001
+From 72bf4d269c274e7ef7f3a4da5b394ef51a2329e1 Mon Sep 17 00:00:00 2001
 From: Elena Popa <elena.popa@nxp.com>
-Date: Mon, 4 Aug 2025 23:30:01 +0300
+Date: Thu, 28 May 2026 11:33:52 +0300
 Subject: [PATCH] imx95: add falcon mode support
 
 Upstream-Status: Inappropriate [board-specific Falcon Mode support]
@@ -11,10 +11,10 @@ Signed-off-by: Elena Popa <elena.popa@nxp.com>
  1 file changed, 34 insertions(+), 1 deletion(-)
 
 diff --git a/iMX95/soc.mak b/iMX95/soc.mak
-index a3eaa2e..34556e0 100644
+index 326746d..ed52d12 100644
 --- a/iMX95/soc.mak
 +++ b/iMX95/soc.mak
-@@ -296,6 +296,27 @@ u-boot-atf-container-spinand.img: bl31.bin u-boot-hash.bin
+@@ -338,6 +338,27 @@ u-boot-atf-container-spinand.img: bl31.bin u-boot-hash.bin
  			   -out u-boot-atf-container-spinand.img; \
  	fi
  
@@ -42,7 +42,7 @@ index a3eaa2e..34556e0 100644
  fcb.bin: FORCE
  	./$(QSPI_FCB_GEN) $(QSPI_HEADER)
  
-@@ -305,7 +326,7 @@ flash_fw.bin: FORCE
+@@ -347,7 +368,7 @@ flash_fw.bin: FORCE
  
  .PHONY: clean nightly
  clean:
@@ -51,18 +51,18 @@ index a3eaa2e..34556e0 100644
  	@rm -rf extracted_imgs
  	@echo "imx95 clean done"
  
-@@ -421,6 +442,18 @@ flash_all_ap: $(MKIMG) $(AHAB_IMG) $(MCU_IMG) $(M7_IMG) $(AP_IMG) $(OEI_IMG_M33)
- flash_sentinel: $(MKIMG) ahabfw.bin
- 	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) $(MMC_FAST_HASH) -c -sentinel ahabfw.bin -out flash.bin
+@@ -481,6 +502,18 @@ flash_all_ap: $(MKIMG) $(AHAB_IMG) $(MCU_IMG) $(M7_IMG) $(AP_IMG) $(OEI_IMG_M33)
+ flash_ele: $(MKIMG) ahabfw.bin
+ 	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) $(MMC_FAST_HASH) -c -ele ahabfw.bin -out flash.bin
  
 +# targets used when booting in falcon mode; remove the U-Boot from flash.bin, since is no longer used
 +flash_a55_no_uboot: $(MKIMG) $(AHAB_IMG) $(MCU_IMG) $(SPL_A55_IMG) $(OEI_IMG_M33) $(OEI_M33_DDR_IMG)
-+	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) -append $(AHAB_IMG) -c $(OEI_OPT_M33) -msel $(MSEL) \
++	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) $(MMC_FAST_HASH) -append $(AHAB_IMG) -c $(OEI_OPT_M33) -msel $(MSEL) \
 +		   -m33 $(MCU_IMG) 0 $(MCU_TCM_ADDR) \
 +		   -ap $(SPL_A55_IMG) a55 $(SPL_LOAD_ADDR_M33_VIEW) $(V2X_DUMMY) -out flash.bin
 +
 +flash_all_no_uboot: $(MKIMG) $(AHAB_IMG) $(MCU_IMG) $(M7_IMG) $(SPL_A55_IMG) $(OEI_IMG_M33)
-+	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) -append $(AHAB_IMG) -c $(OEI_OPT_M33) -msel $(MSEL) \
++	./$(MKIMG) -soc IMX9 -cntr_version $(CTNR_VERSION) $(MMC_FAST_HASH) -append $(AHAB_IMG) -c $(OEI_OPT_M33) -msel $(MSEL) \
 +		   -m33 $(MCU_IMG) 0 $(MCU_TCM_ADDR) \
 +		   -m7 $(M7_IMG) 0 $(M7_TCM_ADDR) $(M7_TCM_ADDR_ALIAS)  \
 +		   -ap $(SPL_A55_IMG) a55 $(SPL_LOAD_ADDR_M33_VIEW) $(V2X_DUMMY) -out flash.bin
